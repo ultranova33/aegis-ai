@@ -1,0 +1,26 @@
+name: wifi_diagnostic_client
+description: "Automated Wi-Fi Diagnostic & ISP Ticketing Engine Client"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  network_info_plus: ^5.0.3
+  connectivity_plus: ^6.0.3
+  dart_ping: ^9.0.0
+  fl_chart: ^0.68.0
+  http: ^1.2.1
+  web_socket_channel: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
