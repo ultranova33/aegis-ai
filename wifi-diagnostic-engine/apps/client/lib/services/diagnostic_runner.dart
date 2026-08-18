@@ -25,7 +25,7 @@ class FullDiagnosticResult {
 }
 
 class DiagnosticRunner {
-  final String backendUrl = 'http://localhost:8000';
+  final String backendUrl = 'http://localhost:8123';
 
   Future<FullDiagnosticResult> runFullDiagnostics({
     String gatewayIp = '192.168.1.1',

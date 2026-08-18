@@ -12,9 +12,10 @@ import '../models/fault_model.dart';
 import '../services/native_wifi_scanner.dart';
 import '../services/ping_probe.dart';
 import '../services/diagnostic_runner.dart';
+import '../services/windows_system_metrics.dart';
 
-const String backendBaseUrl = 'http://localhost:8000';
-const String wsBaseUrl = 'ws://localhost:8000/ws/tickets';
+const String backendBaseUrl = 'http://localhost:8123';
+const String wsBaseUrl = 'ws://localhost:8123/ws/tickets';
 
 class TelemetryState {
   final TelemetryData telemetry;
@@ -106,6 +107,7 @@ class TelemetryNotifier extends StateNotifier<TelemetryState> {
   final NativeWifiScanner _wifiScanner = NativeWifiScanner();
   final PingProbe _pingProbe = PingProbe();
   final DiagnosticRunner _diagnosticRunner = DiagnosticRunner();
+  final WindowsSystemMetrics _systemMetrics = WindowsSystemMetrics();
 
   StreamSubscription<PingSample>? _pingSub;
   Timer? _wifiTimer;
@@ -230,9 +232,28 @@ class TelemetryNotifier extends StateNotifier<TelemetryState> {
           ? (successCount / _httpSuccessHistory.length) * 100.0
           : 100.0;
 
-      // Map frequency band from channel numbers
       final channel = state.telemetry.channel ?? 6;
       final frequencyBand = (channel >= 36) ? "5 GHz" : "2.4 GHz";
+
+      if (!kIsWeb && Platform.isWindows) {
+        try {
+          final live = await _systemMetrics.readLiveSnapshot();
+          state = state.copyWith(
+            telemetry: state.telemetry.copyWith(
+              ssid: live.ssid ?? state.telemetry.ssid,
+              gatewayIp: live.gatewayIp ?? state.telemetry.gatewayIp,
+              dnsLookupTimeMs: dnsMs,
+              httpProbeSuccessRatePct: httpSuccessRate,
+              frequencyBand: frequencyBand,
+              pingAvgMs: live.latencyMs ?? state.telemetry.pingAvgMs,
+              packetLossPct: live.packetLossPct ?? state.telemetry.packetLossPct,
+              downloadMbps: live.downloadMbps ?? state.telemetry.downloadMbps,
+              uploadMbps: live.uploadMbps ?? state.telemetry.uploadMbps,
+            ),
+          );
+          return;
+        } catch (_) {}
+      }
 
       state = state.copyWith(
         telemetry: state.telemetry.copyWith(
@@ -697,7 +718,10 @@ class TelemetryNotifier extends StateNotifier<TelemetryState> {
 
   static String _getDeviceOs() {
     if (kIsWeb) return 'Web Browser (${defaultTargetPlatform.name})';
-    return Platform.operatingSystem;
+    if (Platform.isWindows) return 'Windows';
+    if (Platform.isMacOS) return 'macOS';
+    if (Platform.isLinux) return 'Linux';
+    return 'Unknown OS';
   }
 
   static String _getDeviceModel() {

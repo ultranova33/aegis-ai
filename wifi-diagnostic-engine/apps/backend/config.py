@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
-    PORT: int = 8000
+    PORT: int = 8001
     DB_PATH: str = "tickets.db"
     MODEL_NAME: str = "llama-3.1-8b-instant"
 

@@ -238,6 +238,74 @@ class _ConnectionDashboardViewState extends ConsumerState<ConnectionDashboardVie
                 ),
                 const SizedBox(height: 20),
 
+                // Current connected network summary
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AegisColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AegisColors.borderSubtle),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.wifi, color: AegisColors.cyan, size: 22),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Current network',
+                              style: TextStyle(
+                                fontSize: 11,
+                                letterSpacing: 1.1,
+                                color: AegisColors.textMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              telemetry.ssid ?? 'No network detected',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: AegisColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text(
+                            'Connected system',
+                            style: TextStyle(
+                              fontSize: 11,
+                              letterSpacing: 1.1,
+                              color: AegisColors.textMuted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            telemetry.deviceOs ?? 'Windows',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AegisColors.accentPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
                 // Horizontal Metric Strip
                 MetricStrip(
                   items: [
@@ -255,21 +323,15 @@ class _ConnectionDashboardViewState extends ConsumerState<ConnectionDashboardVie
                     ),
                     MetricItem(
                       label: 'Download Speed',
-                      value: telemetry.downloadMbps?.toStringAsFixed(0) ?? '335',
+                      value: telemetry.downloadMbps?.toStringAsFixed(0) ?? '0',
                       unit: 'Mbps',
                       color: AegisColors.accentPrimary,
                     ),
                     MetricItem(
                       label: 'Upload Speed',
-                      value: telemetry.uploadMbps?.toStringAsFixed(0) ?? '56',
+                      value: telemetry.uploadMbps?.toStringAsFixed(0) ?? '0',
                       unit: 'Mbps',
                       color: AegisColors.textPrimary,
-                    ),
-                    MetricItem(
-                      label: 'Bufferbloat',
-                      value: telemetry.bufferbloatGrade ?? 'A+',
-                      unit: 'grade',
-                      color: AegisColors.accentIndigo,
                     ),
                   ],
                 ),
